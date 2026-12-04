@@ -1,0 +1,1223 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RentDrive — Премиум аренда автомобилей</title>
+<style>
+/* ================== ПЕРЕМЕННЫЕ / ТЕМЫ ================== */
+:root {
+  --bg: #f6f7fb;
+  --bg-2: #ffffff;
+  --card: #ffffff;
+  --card-2: #f3f4f9;
+  --text: #14172b;
+  --text-2: #6b7089;
+  --border: #e7e9f2;
+  --primary: #6366f1;
+  --primary-2: #8b5cf6;
+  --primary-glow: rgba(99,102,241,.35);
+  --accent: #f97316;
+  --green: #10b981;
+  --red: #ef4444;
+  --shadow-sm: 0 2px 8px rgba(20,23,43,.05);
+  --shadow: 0 10px 30px rgba(20,23,43,.08);
+  --shadow-lg: 0 25px 60px rgba(20,23,43,.16);
+  --radius: 20px;
+  --radius-sm: 12px;
+  --glass: rgba(255,255,255,.7);
+  --glass-border: rgba(255,255,255,.4);
+}
+[data-theme="dark"] {
+  --bg: #0b0d17;
+  --bg-2: #12141f;
+  --card: #161a2a;
+  --card-2: #1e2334;
+  --text: #eef0fa;
+  --text-2: #8f94ad;
+  --border: #252a3d;
+  --primary: #818cf8;
+  --primary-2: #a78bfa;
+  --primary-glow: rgba(129,140,248,.35);
+  --shadow-sm: 0 2px 8px rgba(0,0,0,.3);
+  --shadow: 0 10px 30px rgba(0,0,0,.4);
+  --shadow-lg: 0 25px 60px rgba(0,0,0,.6);
+  --glass: rgba(22,26,42,.7);
+  --glass-border: rgba(255,255,255,.07);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; font-family:'Inter','Segoe UI',system-ui,sans-serif; }
+html { scroll-behavior:smooth; }
+body { background:var(--bg); color:var(--text); transition:background .3s, color .3s; overflow-x:hidden; }
+a { text-decoration:none; color:inherit; }
+button { cursor:pointer; border:none; font-family:inherit; }
+img { display:block; max-width:100%; }
+
+/* ================== SCROLL PROGRESS ================== */
+#scrollProgress {
+  position:fixed; top:0; left:0; height:3px; width:0%;
+  background:linear-gradient(90deg,var(--primary),var(--primary-2),var(--accent));
+  z-index:2000; transition:width .1s;
+}
+
+/* ================== HEADER ================== */
+header {
+  position:sticky; top:0; z-index:1000;
+  background:var(--glass); backdrop-filter:blur(20px) saturate(160%);
+  -webkit-backdrop-filter:blur(20px) saturate(160%);
+  border-bottom:1px solid var(--glass-border);
+  transition:background .3s, box-shadow .3s;
+}
+header.scrolled { box-shadow:var(--shadow); }
+.nav {
+  max-width:1300px; margin:auto; padding:14px 24px;
+  display:flex; align-items:center; justify-content:space-between; gap:18px;
+}
+.logo {
+  font-size:24px; font-weight:800; letter-spacing:-.8px;
+  display:flex; align-items:center; gap:8px;
+}
+.logo-icon {
+  width:34px; height:34px; border-radius:10px;
+  background:linear-gradient(135deg,var(--primary),var(--primary-2));
+  display:grid; place-items:center; color:#fff; font-size:18px;
+  box-shadow:0 6px 18px var(--primary-glow);
+}
+.logo b { background:linear-gradient(135deg,var(--primary),var(--primary-2)); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; }
+.nav-links { display:flex; gap:26px; }
+.nav-links a { font-weight:500; font-size:14px; color:var(--text-2); position:relative; transition:.2s; }
+.nav-links a:hover { color:var(--primary); }
+.nav-links a::after {
+  content:''; position:absolute; bottom:-6px; left:0; width:0; height:2px;
+  background:linear-gradient(90deg,var(--primary),var(--primary-2)); border-radius:2px; transition:.3s;
+}
+.nav-links a:hover::after { width:100%; }
+.nav-actions { display:flex; align-items:center; gap:10px; }
+.icon-btn {
+  width:42px; height:42px; border-radius:12px; display:grid; place-items:center;
+  background:var(--card-2); color:var(--text); font-size:18px; position:relative;
+  transition:.2s;
+}
+.icon-btn:hover { background:var(--primary); color:#fff; transform:translateY(-2px); }
+.badge {
+  position:absolute; top:-4px; right:-4px; background:var(--accent); color:#fff;
+  border-radius:50%; min-width:18px; height:18px; font-size:11px; font-weight:700;
+  display:grid; place-items:center; padding:0 4px; border:2px solid var(--bg);
+}
+.cart-btn {
+  background:linear-gradient(135deg,var(--primary),var(--primary-2)); color:#fff;
+  padding:11px 18px; border-radius:12px; font-weight:600; font-size:14px;
+  display:flex; align-items:center; gap:8px; transition:.25s;
+  box-shadow:0 6px 20px var(--primary-glow);
+}
+.cart-btn:hover { transform:translateY(-2px); box-shadow:0 10px 26px var(--primary-glow); }
+
+/* ================== HERO ================== */
+.hero {
+  position:relative; padding:90px 24px 130px; text-align:center;
+  background:radial-gradient(ellipse at top left, rgba(99,102,241,.12), transparent 50%),
+             radial-gradient(ellipse at top right, rgba(249,115,22,.10), transparent 50%);
+  overflow:hidden;
+}
+.hero-glow { position:absolute; border-radius:50%; filter:blur(90px); opacity:.5; z-index:0; }
+.hero-glow.g1 { width:400px; height:400px; background:var(--primary); top:-120px; left:-80px; }
+.hero-glow.g2 { width:350px; height:350px; background:var(--accent); bottom:-100px; right:-80px; }
+.hero-inner { position:relative; z-index:2; max-width:900px; margin:auto; }
+.hero-tag {
+  display:inline-flex; align-items:center; gap:8px; padding:8px 16px; border-radius:100px;
+  background:var(--card); border:1px solid var(--border); font-size:13px; font-weight:600;
+  color:var(--text-2); margin-bottom:22px; box-shadow:var(--shadow-sm);
+}
+.hero-tag .dot { width:8px; height:8px; border-radius:50%; background:var(--green); box-shadow:0 0 0 0 var(--green); animation:pulse 2s infinite; }
+@keyframes pulse { 0%{box-shadow:0 0 0 0 rgba(16,185,129,.6);} 70%{box-shadow:0 0 0 10px rgba(16,185,129,0);} 100%{box-shadow:0 0 0 0 rgba(16,185,129,0);} }
+.hero h1 {
+  font-size:clamp(34px,6vw,60px); font-weight:800; letter-spacing:-1.5px; line-height:1.1; margin-bottom:18px;
+}
+.hero h1 .grad {
+  background:linear-gradient(135deg,var(--primary),var(--primary-2),var(--accent));
+  -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent;
+}
+.hero p { font-size:clamp(15px,2vw,19px); color:var(--text-2); max-width:600px; margin:0 auto 32px; line-height:1.6; }
+.hero-stats { display:flex; justify-content:center; gap:40px; flex-wrap:wrap; margin-top:20px; }
+.hero-stat b { font-size:28px; font-weight:800; display:block; background:linear-gradient(135deg,var(--primary),var(--primary-2)); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; }
+.hero-stat span { font-size:13px; color:var(--text-2); }
+
+/* ================== ФИЛЬТРЫ ================== */
+.filter-wrap { max-width:1180px; margin:-70px auto 0; padding:0 24px; position:relative; z-index:10; }
+.filter-bar {
+  background:var(--card); border-radius:24px; padding:22px;
+  box-shadow:var(--shadow-lg); border:1px solid var(--border);
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:14px;
+  align-items:end;
+}
+.filter-field label { display:block; font-size:12px; font-weight:700; color:var(--text-2); margin-bottom:7px; text-transform:uppercase; letter-spacing:.5px; }
+.filter-field select, .filter-field input {
+  width:100%; padding:12px 14px; border:1.5px solid var(--border); border-radius:12px;
+  font-size:14px; outline:none; background:var(--card-2); color:var(--text); transition:.2s;
+}
+.filter-field select:focus, .filter-field input:focus { border-color:var(--primary); background:var(--card); box-shadow:0 0 0 4px var(--primary-glow); }
+.search-wrap { position:relative; }
+.suggestions {
+  position:absolute; top:calc(100% + 6px); left:0; right:0; background:var(--card);
+  border:1px solid var(--border); border-radius:12px; box-shadow:var(--shadow);
+  max-height:220px; overflow-y:auto; z-index:50; display:none;
+}
+.suggestions.show { display:block; }
+.suggestion { padding:11px 14px; font-size:14px; cursor:pointer; display:flex; justify-content:space-between; transition:.15s; }
+.suggestion:hover { background:var(--card-2); color:var(--primary); }
+.suggestion small { color:var(--text-2); }
+.apply-btn {
+  background:linear-gradient(135deg,var(--primary),var(--primary-2)); color:#fff;
+  padding:13px 20px; border-radius:12px; font-weight:700; font-size:14px;
+  box-shadow:0 6px 20px var(--primary-glow); transition:.2s; white-space:nowrap;
+}
+.apply-btn:hover { transform:translateY(-2px); }
+
+/* ================== SORT / TOOLBAR ================== */
+.toolbar {
+  max-width:1300px; margin:50px auto 0; padding:0 24px;
+  display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:15px;
+}
+.section-title { font-size:clamp(24px,4vw,34px); font-weight:800; letter-spacing:-.8px; }
+.section-title .grad { background:linear-gradient(135deg,var(--primary),var(--primary-2)); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; }
+.toolbar-right { display:flex; gap:10px; align-items:center; }
+.sort-select {
+  padding:10px 14px; border-radius:12px; border:1.5px solid var(--border);
+  background:var(--card); color:var(--text); font-size:14px; font-weight:500; outline:none;
+}
+.view-toggle { display:flex; background:var(--card); border:1.5px solid var(--border); border-radius:12px; padding:4px; }
+.view-toggle button { width:36px; height:34px; border-radius:8px; background:transparent; color:var(--text-2); font-size:16px; transition:.2s; }
+.view-toggle button.active { background:var(--primary); color:#fff; }
+
+/* ================== CAR GRID ================== */
+.cars-wrap { max-width:1300px; margin:30px auto 0; padding:0 24px; }
+.cars-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(310px,1fr)); gap:24px; }
+.cars-grid.list-view { grid-template-columns:1fr; }
+.cars-grid.list-view .car-card { display:grid; grid-template-columns:280px 1fr; }
+@media(max-width:700px){ .cars-grid.list-view .car-card { grid-template-columns:1fr; } }
+
+.car-card {
+  background:var(--card); border-radius:var(--radius); overflow:hidden;
+  box-shadow:var(--shadow-sm); border:1px solid var(--border);
+  transition:transform .3s cubic-bezier(.2,.8,.2,1), box-shadow .3s;
+  display:flex; flex-direction:column; position:relative;
+  opacity:0; transform:translateY(20px); animation:cardIn .5s forwards;
+}
+@keyframes cardIn { to{opacity:1; transform:translateY(0);} }
+.car-card:hover { transform:translateY(-8px); box-shadow:var(--shadow-lg); border-color:var(--primary); }
+
+.car-img-wrap { position:relative; height:190px; overflow:hidden; }
+.cars-grid.list-view .car-img-wrap { height:100%; min-height:180px; }
+.car-img { width:100%; height:100%; object-fit:cover; transition:transform .5s; background:var(--card-2); }
+.car-card:hover .car-img { transform:scale(1.08); }
+.car-overlay {
+  position:absolute; inset:0;
+  background:linear-gradient(to top,rgba(0,0,0,.55),transparent 55%);
+}
+.car-badge {
+  position:absolute; top:12px; left:12px; background:var(--glass); backdrop-filter:blur(10px);
+  padding:6px 12px; border-radius:100px; font-size:12px; font-weight:700; color:var(--text);
+  border:1px solid var(--glass-border);
+}
+.car-fav {
+  position:absolute; top:12px; right:12px; width:38px; height:38px; border-radius:50%;
+  background:var(--glass); backdrop-filter:blur(10px); border:1px solid var(--glass-border);
+  display:grid; place-items:center; font-size:16px; transition:.2s; color:var(--text);
+}
+.car-fav:hover { transform:scale(1.15); }
+.car-fav.active { background:var(--red); color:#fff; border-color:var(--red); animation:heartPop .35s; }
+@keyframes heartPop { 0%{transform:scale(1);} 50%{transform:scale(1.35);} 100%{transform:scale(1);} }
+.car-rating {
+  position:absolute; bottom:12px; left:12px; background:var(--glass); backdrop-filter:blur(10px);
+  padding:5px 10px; border-radius:100px; font-size:12px; font-weight:700; display:flex; align-items:center; gap:5px;
+  color:var(--text); border:1px solid var(--glass-border);
+}
+.car-rating .star { color:#fbbf24; }
+
+.car-body { padding:18px; flex:1; display:flex; flex-direction:column; }
+.car-name-row { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; margin-bottom:4px; }
+.car-name { font-size:19px; font-weight:700; letter-spacing:-.3px; }
+.car-type { font-size:13px; color:var(--text-2); margin-bottom:14px; }
+.car-specs { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px; }
+.spec {
+  background:var(--card-2); padding:6px 11px; border-radius:9px; font-size:12px;
+  color:var(--text-2); display:flex; align-items:center; gap:5px; font-weight:500;
+}
+.car-footer { display:flex; justify-content:space-between; align-items:center; margin-top:auto; padding-top:14px; border-top:1px solid var(--border); }
+.price { font-size:22px; font-weight:800; letter-spacing:-.5px; }
+.price small { font-size:12px; color:var(--text-2); font-weight:500; margin-left:2px; }
+.book-btn {
+  background:linear-gradient(135deg,var(--primary),var(--primary-2)); color:#fff;
+  padding:11px 18px; border-radius:11px; font-weight:700; font-size:14px; transition:.25s;
+  box-shadow:0 4px 14px var(--primary-glow);
+}
+.book-btn:hover { transform:translateY(-2px); box-shadow:0 8px 20px var(--primary-glow); }
+.book-btn.disabled { background:var(--card-2); color:var(--text-2); box-shadow:none; cursor:not-allowed; }
+
+.no-results { grid-column:1/-1; text-align:center; padding:70px 20px; color:var(--text-2); }
+.no-results .emoji { font-size:56px; margin-bottom:15px; }
+
+/* ================== ДОП. СЕКЦИИ ================== */
+.advantages-wrap { max-width:1300px; margin:90px auto; padding:0 24px; }
+.adv-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:22px; margin-top:30px; }
+.adv-card {
+  background:var(--card); border-radius:var(--radius); padding:28px;
+  border:1px solid var(--border); box-shadow:var(--shadow-sm); transition:.3s; position:relative; overflow:hidden;
+}
+.adv-card::before {
+  content:''; position:absolute; top:0; left:0; width:100%; height:4px;
+  background:linear-gradient(90deg,var(--primary),var(--primary-2)); transform:scaleX(0); transform-origin:left; transition:.35s;
+}
+.adv-card:hover { transform:translateY(-6px); box-shadow:var(--shadow); }
+.adv-card:hover::before { transform:scaleX(1); }
+.adv-icon {
+  width:54px; height:54px; border-radius:14px; display:grid; place-items:center;
+  font-size:26px; margin-bottom:16px;
+  background:linear-gradient(135deg,var(--primary-glow),transparent);
+}
+.adv-card h4 { font-size:17px; margin-bottom:8px; }
+.adv-card p { font-size:14px; color:var(--text-2); line-height:1.6; }
+
+/* ================== ОТЗЫВЫ ================== */
+.reviews-wrap { max-width:1300px; margin:0 auto 90px; padding:0 24px; }
+.reviews-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(290px,1fr)); gap:22px; margin-top:30px; }
+.review-card {
+  background:var(--card); border-radius:var(--radius); padding:24px;
+  border:1px solid var(--border); box-shadow:var(--shadow-sm);
+}
+.review-head { display:flex; align-items:center; gap:12px; margin-bottom:14px; }
+.review-avatar {
+  width:48px; height:48px; border-radius:50%; display:grid; place-items:center;
+  font-weight:700; color:#fff; font-size:18px;
+}
+.review-name { font-weight:700; font-size:15px; }
+.review-date { font-size:12px; color:var(--text-2); }
+.review-stars { color:#fbbf24; margin-bottom:10px; font-size:14px; }
+.review-text { font-size:14px; color:var(--text-2); line-height:1.65; }
+
+/* ================== FOOTER ================== */
+footer { background:var(--bg-2); border-top:1px solid var(--border); padding:60px 24px 25px; }
+.footer-inner { max-width:1300px; margin:auto; display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:36px; }
+.footer-inner h4 { font-size:16px; margin-bottom:16px; }
+.footer-inner p, .footer-inner a { font-size:14px; line-height:2.1; color:var(--text-2); display:block; transition:.2s; }
+.footer-inner a:hover { color:var(--primary); }
+.footer-social { display:flex; gap:10px; margin-top:14px; }
+.footer-social a {
+  width:40px; height:40px; border-radius:11px; background:var(--card-2);
+  display:grid; place-items:center; font-size:16px; transition:.2s;
+}
+.footer-social a:hover { background:var(--primary); color:#fff; transform:translateY(-3px); }
+.footer-bottom { max-width:1300px; margin:40px auto 0; padding-top:22px; border-top:1px solid var(--border); text-align:center; font-size:13px; color:var(--text-2); }
+
+/* ================== CART PANEL ================== */
+.panel-overlay {
+  position:fixed; inset:0; background:rgba(10,12,25,.55); backdrop-filter:blur(4px);
+  z-index:1500; opacity:0; pointer-events:none; transition:.3s;
+}
+.panel-overlay.show { opacity:1; pointer-events:all; }
+.cart-panel {
+  position:fixed; top:0; right:-440px; width:420px; max-width:100%; height:100vh;
+  background:var(--bg-2); z-index:1600; transition:right .35s cubic-bezier(.2,.8,.2,1);
+  display:flex; flex-direction:column; box-shadow:-20px 0 60px rgba(0,0,0,.3);
+}
+.cart-panel.open { right:0; }
+.cart-header { padding:24px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; }
+.cart-header h3 { font-size:20px; }
+.close-btn { width:38px; height:38px; border-radius:11px; background:var(--card-2); color:var(--text); font-size:18px; transition:.2s; }
+.close-btn:hover { background:var(--red); color:#fff; }
+.cart-body { flex:1; overflow-y:auto; padding:20px; }
+.cart-empty { text-align:center; color:var(--text-2); margin-top:60px; }
+.cart-empty .big { font-size:56px; margin-bottom:14px; opacity:.5; }
+.cart-item {
+  display:flex; gap:14px; padding:16px 0; border-bottom:1px solid var(--border);
+  animation:cardIn .3s;
+}
+.cart-item-img { width:80px; height:60px; border-radius:10px; object-fit:cover; background:var(--card-2); }
+.cart-item-info { flex:1; }
+.cart-item-info h4 { font-size:15px; margin-bottom:4px; }
+.cart-item-info p { font-size:12px; color:var(--text-2); line-height:1.5; }
+.cart-item-price { font-weight:700; color:var(--primary); margin-top:5px; }
+.remove-item { color:var(--red); font-size:12px; margin-top:6px; background:none; font-weight:600; }
+.cart-footer { padding:22px; border-top:1px solid var(--border); }
+.promo-row { display:flex; gap:8px; margin-bottom:14px; }
+.promo-row input {
+  flex:1; padding:11px 14px; border:1.5px solid var(--border); border-radius:11px;
+  background:var(--card-2); color:var(--text); font-size:14px; outline:none;
+}
+.promo-row input:focus { border-color:var(--primary); }
+.promo-row button { background:var(--card-2); padding:11px 16px; border-radius:11px; font-weight:600; color:var(--text); transition:.2s; }
+.promo-row button:hover { background:var(--primary); color:#fff; }
+.cart-total-row { display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; font-weight:700; font-size:18px; }
+.cart-total-row .discount { font-size:13px; color:var(--green); }
+.checkout-btn {
+  width:100%; background:linear-gradient(135deg,var(--green),#059669); color:#fff;
+  padding:15px; border-radius:13px; font-weight:700; font-size:16px; transition:.25s;
+  box-shadow:0 8px 22px rgba(16,185,129,.35);
+}
+.checkout-btn:hover { transform:translateY(-2px); box-shadow:0 12px 28px rgba(16,185,129,.45); }
+
+/* ================== MODAL ================== */
+.modal-overlay {
+  position:fixed; inset:0; background:rgba(10,12,25,.6); backdrop-filter:blur(6px);
+  display:none; align-items:center; justify-content:center; z-index:1700; padding:20px;
+}
+.modal-overlay.open { display:flex; }
+.modal {
+  background:var(--bg-2); border-radius:24px; max-width:600px; width:100%;
+  max-height:92vh; overflow-y:auto; padding:30px; border:1px solid var(--border);
+  animation:modalPop .3s cubic-bezier(.2,.8,.2,1); box-shadow:var(--shadow-lg);
+}
+@keyframes modalPop { from{transform:scale(.92); opacity:0;} to{transform:scale(1); opacity:1;} }
+.modal-header { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:20px; }
+.modal h2 { font-size:22px; margin-bottom:4px; }
+.modal .sub { color:var(--text-2); font-size:14px; }
+.field { margin-bottom:15px; }
+.field label { display:block; font-size:13px; font-weight:600; color:var(--text-2); margin-bottom:7px; }
+.field input, .field select, .field textarea {
+  width:100%; padding:12px 14px; border:1.5px solid var(--border); border-radius:12px;
+  font-size:14px; outline:none; background:var(--card-2); color:var(--text); transition:.2s; font-family:inherit;
+}
+.field input:focus, .field select:focus, .field textarea:focus { border-color:var(--primary); background:var(--card); box-shadow:0 0 0 4px var(--primary-glow); }
+.modal-row { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+.extras-list { display:flex; flex-direction:column; gap:9px; margin-bottom:16px; }
+.extra-item {
+  display:flex; align-items:center; gap:11px; padding:12px 14px;
+  background:var(--card-2); border-radius:12px; cursor:pointer; transition:.2s; border:1.5px solid transparent;
+}
+.extra-item:hover { border-color:var(--primary); }
+.extra-item input { width:18px; height:18px; accent-color:var(--primary); cursor:pointer; }
+.extra-item label { flex:1; font-size:14px; cursor:pointer; }
+.extra-item .extra-price { font-weight:700; font-size:13px; color:var(--primary); }
+.price-breakdown { background:var(--card-2); border-radius:14px; padding:16px; margin:18px 0; }
+.price-line { display:flex; justify-content:space-between; font-size:14px; color:var(--text-2); margin-bottom:8px; }
+.price-line.total { font-size:18px; font-weight:700; color:var(--text); padding-top:10px; border-top:1px dashed var(--border); margin-top:10px; }
+.price-line.total span:last-child { color:var(--primary); }
+.modal-actions { display:flex; gap:12px; }
+.btn-cancel { flex:1; background:var(--card-2); padding:14px; border-radius:12px; font-weight:600; color:var(--text); transition:.2s; }
+.btn-cancel:hover { background:var(--border); }
+.btn-confirm {
+  flex:2; background:linear-gradient(135deg,var(--primary),var(--primary-2)); color:#fff;
+  padding:14px; border-radius:12px; font-weight:700; font-size:15px; transition:.2s;
+  box-shadow:0 6px 20px var(--primary-glow);
+}
+.btn-confirm:hover { transform:translateY(-2px); }
+
+/* ================== COMPARE BAR ================== */
+.compare-bar {
+  position:fixed; bottom:0; left:50%; transform:translateX(-50%) translateY(120%);
+  background:var(--card); border:1px solid var(--border); border-radius:18px 18px 0 0;
+  padding:16px 22px; box-shadow:0 -10px 40px rgba(0,0,0,.15); z-index:900;
+  display:flex; align-items:center; gap:16px; transition:transform .35s cubic-bezier(.2,.8,.2,1);
+  max-width:90vw;
+}
+.compare-bar.show { transform:translateX(-50%) translateY(0); }
+.compare-thumbs { display:flex; gap:8px; }
+.compare-thumb { width:52px; height:38px; border-radius:8px; object-fit:cover; background:var(--card-2); }
+.compare-thumb.empty { border:2px dashed var(--border); display:grid; place-items:center; font-size:18px; color:var(--text-2); }
+.compare-btn { background:var(--primary); color:#fff; padding:10px 18px; border-radius:10px; font-weight:700; font-size:14px; }
+.compare-clear { background:none; color:var(--text-2); font-size:13px; font-weight:600; }
+
+/* ================== COMPARE MODAL ================== */
+.compare-table { width:100%; border-collapse:collapse; margin-top:16px; }
+.compare-table th, .compare-table td { padding:12px 14px; text-align:left; border-bottom:1px solid var(--border); font-size:14px; }
+.compare-table th { font-weight:700; color:var(--text-2); font-size:13px; }
+.compare-table td { font-weight:500; }
+.compare-table .best { color:var(--green); font-weight:700; }
+.compare-car-head { text-align:center; }
+.compare-car-head img { width:100%; height:80px; object-fit:cover; border-radius:10px; margin-bottom:8px; }
+
+/* ================== TOAST ================== */
+.toast-container { position:fixed; bottom:24px; right:24px; z-index:3000; display:flex; flex-direction:column; gap:10px; }
+.toast {
+  background:var(--card); color:var(--text); padding:14px 20px; border-radius:13px;
+  border:1px solid var(--border); box-shadow:var(--shadow-lg); font-weight:600; font-size:14px;
+  display:flex; align-items:center; gap:10px; animation:toastIn .35s cubic-bezier(.2,.8,.2,1);
+  min-width:250px;
+}
+.toast.success { border-left:4px solid var(--green); }
+.toast.error { border-left:4px solid var(--red); }
+.toast.info { border-left:4px solid var(--primary); }
+@keyframes toastIn { from{transform:translateX(120%); opacity:0;} to{transform:translateX(0); opacity:1;} }
+.toast.hide { animation:toastOut .3s forwards; }
+@keyframes toastOut { to{transform:translateX(120%); opacity:0;} }
+
+/* ================== SCROLL TOP ================== */
+.scroll-top {
+  position:fixed; bottom:24px; left:24px; width:48px; height:48px; border-radius:14px;
+  background:var(--primary); color:#fff; font-size:20px; display:grid; place-items:center;
+  box-shadow:0 8px 24px var(--primary-glow); opacity:0; pointer-events:none; transition:.3s; z-index:800;
+}
+.scroll-top.show { opacity:1; pointer-events:all; }
+.scroll-top:hover { transform:translateY(-3px); }
+
+/* ================== SKELETON ================== */
+.skeleton { background:linear-gradient(90deg,var(--card-2) 25%,var(--border) 50%,var(--card-2) 75%); background-size:200% 100%; animation:shimmer 1.4s infinite; }
+@keyframes shimmer { to{background-position:-200% 0;} }
+
+/* ================== RESPONSIVE ================== */
+@media(max-width:900px){
+  .nav-links { display:none; }
+}
+@media(max-width:640px){
+  .hero { padding:60px 20px 110px; }
+  .hero-stats { gap:24px; }
+  .hero-stat b { font-size:22px; }
+  .modal-row { grid-template-columns:1fr; }
+  .cart-panel { width:100%; }
+  .toast-container { right:12px; left:12px; bottom:12px; }
+  .toast { min-width:auto; }
+  .compare-bar { flex-direction:column; gap:10px; padding:14px; }
+}
+</style>
+</head>
+<body data-theme="light">
+
+<div id="scrollProgress"></div>
+
+<!-- ============ HEADER ============ -->
+<header id="header">
+  <div class="nav">
+    <div class="logo">
+      <div class="logo-icon">🚗</div>
+      Rent<b>Drive</b>
+    </div>
+    <nav class="nav-links">
+      <a href="#cars">Автомобили</a>
+      <a href="#advantages">Преимущества</a>
+      <a href="#reviews">Отзывы</a>
+      <a href="#footer">Контакты</a>
+    </nav>
+    <div class="nav-actions">
+      <button class="icon-btn" id="themeBtn" title="Сменить тему">🌙</button>
+      <button class="icon-btn" id="favBtn" title="Избранное" onclick="showFavorites()">
+        ❤️ <span class="badge" id="favCount">0</span>
+      </button>
+      <button class="cart-btn" onclick="toggleCart()">
+        🛒 Корзина <span id="cartCount" style="background:rgba(255,255,255,.25); border-radius:20px; padding:1px 8px; font-size:12px;">0</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- ============ HERO ============ -->
+<section class="hero">
+  <div class="hero-glow g1"></div>
+  <div class="hero-glow g2"></div>
+  <div class="hero-inner">
+    <div class="hero-tag"><span class="dot"></span> Более 200 авто в наличии</div>
+    <h1>Аренда авто <span class="grad">премиум-класса</span><br>за 2 минуты</h1>
+    <p>Прозрачные цены, полная страховка КАСКО, доставка 24/7 и поддержка на каждом километре пути.</p>
+    <div class="hero-stats">
+      <div class="hero-stat"><b>200+</b><span>Автомобилей</span></div>
+      <div class="hero-stat"><b>4.9★</b><span>Рейтинг</span></div>
+      <div class="hero-stat"><b>24/7</b><span>Поддержка</span></div>
+      <div class="hero-stat"><b>0 ₽</b><span>Залог</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ФИЛЬТРЫ ============ -->
+<div class="filter-wrap">
+  <div class="filter-bar">
+    <div class="filter-field">
+      <label>Тип кузова</label>
+      <select id="fType">
+        <option value="">Все</option>
+        <option value="Седан">Седан</option>
+        <option value="Кроссовер">Кроссовер</option>
+        <option value="Внедорожник">Внедорожник</option>
+        <option value="Спорткар">Спорткар</option>
+        <option value="Электромобиль">Электромобиль</option>
+      </select>
+    </div>
+    <div class="filter-field">
+      <label>Коробка</label>
+      <select id="fTrans">
+        <option value="">Любая</option>
+        <option value="Автомат">Автомат</option>
+        <option value="Механика">Механика</option>
+      </select>
+    </div>
+    <div class="filter-field">
+      <label>Макс. цена</label>
+      <input type="number" id="fPrice" placeholder="₽/сутки">
+    </div>
+    <div class="filter-field search-wrap">
+      <label>Поиск</label>
+      <input type="text" id="fSearch" placeholder="BMW, Tesla..." autocomplete="off">
+      <div class="suggestions" id="suggestions"></div>
+    </div>
+    <button class="apply-btn" onclick="resetFilters()">Сбросить</button>
+  </div>
+</div>
+
+<!-- ============ TOOLBAR ============ -->
+<div class="toolbar" id="cars">
+  <h2 class="section-title">Наш <span class="grad">автопарк</span></h2>
+  <div class="toolbar-right">
+    <select class="sort-select" id="sortSelect">
+      <option value="default">По умолчанию</option>
+      <option value="price-asc">Цена ↑</option>
+      <option value="price-desc">Цена ↓</option>
+      <option value="rating">По рейтингу</option>
+      <option value="name">По названию</option>
+    </select>
+    <div class="view-toggle">
+      <button class="active" id="gridView" onclick="setView('grid')">▦</button>
+      <button id="listView" onclick="setView('list')">☰</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ КАТАЛОГ ============ -->
+<div class="cars-wrap">
+  <div class="cars-grid" id="carsGrid"></div>
+</div>
+
+<!-- ============ ПРЕИМУЩЕСТВА ============ -->
+<div class="advantages-wrap" id="advantages">
+  <h2 class="section-title" style="text-align:center;">Почему <span class="grad">RentDrive</span></h2>
+  <div class="adv-grid">
+    <div class="adv-card"><div class="adv-icon">🛡️</div><h4>Полная страховка</h4><p>Каждый автомобиль застрахован по КАСКО. Вы защищены в любой ситуации на дороге.</p></div>
+    <div class="adv-card"><div class="adv-icon">🚚</div><h4>Доставка 24/7</h4><p>Привезём авто в любую точку города в любое время суток — бесплатно в пределах МКАД.</p></div>
+    <div class="adv-card"><div class="adv-icon">💳</div><h4>Без залога</h4><p>Аренда без скрытых комиссий и залогов. Платите только за фактическое время аренды.</p></div>
+    <div class="adv-card"><div class="adv-icon">⚡</div><h4>Мгновенная подача</h4><p>Среднее время подачи авто — 25 минут. Работаем по всей Москве и области.</p></div>
+  </div>
+</div>
+
+<!-- ============ ОТЗЫВЫ ============ -->
+<div class="reviews-wrap" id="reviews">
+  <h2 class="section-title" style="text-align:center;">Отзывы <span class="grad">клиентов</span></h2>
+  <div class="reviews-grid" id="reviewsGrid"></div>
+</div>
+
+<!-- ============ FOOTER ============ -->
+<footer id="footer">
+  <div class="footer-inner">
+    <div>
+      <div class="logo" style="margin-bottom:12px;"><div class="logo-icon">🚗</div>Rent<b>Drive</b></div>
+      <p>Аренда автомобилей премиум и эконом-класса по доступным ценам. Работаем с 2018 года.</p>
+      <div class="footer-social">
+        <a href="#" title="Telegram">✈️</a>
+        <a href="#" title="VK">🔵</a>
+        <a href="#" title="WhatsApp">💬</a>
+        <a href="#" title="Instagram">📷</a>
+      </div>
+    </div>
+    <div>
+      <h4>Навигация</h4>
+      <a href="#cars">Автопарк</a>
+      <a href="#advantages">Преимущества</a>
+      <a href="#reviews">Отзывы</a>
+      <a href="#footer">Контакты</a>
+    </div>
+    <div>
+      <h4>Условия</h4>
+      <a href="#">Договор аренды</a>
+      <a href="#">Правила пользования</a>
+      <a href="#">Страхование</a>
+      <a href="#">FAQ</a>
+    </div>
+    <div>
+      <h4>Контакты</h4>
+      <p>📞 +7 (999) 123-45-67</p>
+      <p>✉️ info@rentdrive.ru</p>
+      <p>📍 Москва, ул. Тверская, 1</p>
+      <p>🕐 Круглосуточно</p>
+    </div>
+  </div>
+  <div class="footer-bottom">© 2025 RentDrive. Все права защищены. Сделано с ❤️</div>
+</footer>
+
+<!-- ============ CART PANEL ============ -->
+<div class="panel-overlay" id="panelOverlay" onclick="toggleCart()"></div>
+<div class="cart-panel" id="cartPanel">
+  <div class="cart-header">
+    <h3>🛒 Ваша корзина</h3>
+    <button class="close-btn" onclick="toggleCart()">✕</button>
+  </div>
+  <div class="cart-body" id="cartBody"></div>
+  <div class="cart-footer" id="cartFooter" style="display:none;">
+    <div class="promo-row">
+      <input type="text" id="promoInput" placeholder="Промокод (RENT10)">
+      <button onclick="applyPromo()">ОК</button>
+    </div>
+    <div class="cart-total-row">
+      <span>Итого:</span>
+      <div style="text-align:right;">
+        <div id="cartTotal">0 ₽</div>
+        <div class="discount" id="cartDiscount" style="display:none;"></div>
+      </div>
+    </div>
+    <button class="checkout-btn" onclick="checkout()">Оформить аренду →</button>
+  </div>
+</div>
+
+<!-- ============ BOOKING MODAL ============ -->
+<div class="modal-overlay" id="bookingModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div>
+        <h2 id="modalCarName">Бронирование</h2>
+        <p class="sub" id="modalCarSub"></p>
+      </div>
+      <button class="close-btn" onclick="closeModal()">✕</button>
+    </div>
+    <div class="field">
+      <label>Ваше имя</label>
+      <input type="text" id="inputName" placeholder="Иван Иванов">
+    </div>
+    <div class="field">
+      <label>Телефон</label>
+      <input type="tel" id="inputPhone" placeholder="+7 (___) ___-__-__">
+    </div>
+    <div class="modal-row">
+      <div class="field"><label>Дата начала</label><input type="date" id="inputStart"></div>
+      <div class="field"><label>Дата окончания</label><input type="date" id="inputEnd"></div>
+    </div>
+    <div class="field">
+      <label>Дополнительные опции</label>
+      <div class="extras-list">
+        <div class="extra-item"><input type="checkbox" id="exGps" onchange="updateTotal()"><label for="exGps">🛰️ GPS-навигатор</label><span class="extra-price">+300 ₽/сут</span></div>
+        <div class="extra-item"><input type="checkbox" id="exChild" onchange="updateTotal()"><label for="exChild">👶 Детское кресло</label><span class="extra-price">+500 ₽/сут</span></div>
+        <div class="extra-item"><input type="checkbox" id="exFull" onchange="updateTotal()"><label for="exFull">⛽ Полный бак</label><span class="extra-price">+2000 ₽</span></div>
+        <div class="extra-item"><input type="checkbox" id="exDriver" onchange="updateTotal()"><label for="exDriver">👨‍✈️ Доп. водитель</label><span class="extra-price">+800 ₽/сут</span></div>
+      </div>
+    </div>
+    <div class="price-breakdown" id="priceBreakdown"></div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal()">Отмена</button>
+      <button class="btn-confirm" onclick="confirmBooking()">Добавить в корзину</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ COMPARE MODAL ============ -->
+<div class="modal-overlay" id="compareModal">
+  <div class="modal" style="max-width:800px;">
+    <div class="modal-header">
+      <div><h2>Сравнение автомобилей</h2><p class="sub">Выберите лучший вариант</p></div>
+      <button class="close-btn" onclick="closeCompare()">✕</button>
+    </div>
+    <div id="compareContent"></div>
+  </div>
+</div>
+
+<!-- ============ COMPARE BAR ============ -->
+<div class="compare-bar" id="compareBar">
+  <div class="compare-thumbs" id="compareThumbs"></div>
+  <button class="compare-btn" onclick="openCompare()">Сравнить</button>
+  <button class="compare-clear" onclick="clearCompare()">Очистить</button>
+</div>
+
+<!-- ============ SCROLL TOP ============ -->
+<button class="scroll-top" id="scrollTop" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+<!-- ============ TOASTS ============ -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+/* ================== ДАННЫЕ ================== */
+const cars = [
+  { id:1, name:"BMW 5 Series", type:"Седан", trans:"Автомат", seats:5, price:7500, rating:4.9, reviews:124,
+    img:"https://images.unsplash.com/photo-1555215695-3004980ad54e?w=800&q=80" },
+  { id:2, name:"Tesla Model 3", type:"Электромобиль", trans:"Автомат", seats:5, price:6900, rating:4.9, reviews:208,
+    img:"https://images.unsplash.com/photo-1560958089-b8a1929cea89?w=800&q=80" },
+  { id:3, name:"Mercedes GLE", type:"Кроссовер", trans:"Автомат", seats:5, price:9200, rating:4.8, reviews:96,
+    img:"https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?w=800&q=80" },
+  { id:4, name:"Toyota Camry", type:"Седан", trans:"Автомат", seats:5, price:4500, rating:4.7, reviews:312,
+    img:"https://images.unsplash.com/photo-1621007947382-bb3c3994e3fb?w=800&q=80" },
+  { id:5, name:"Porsche 911", type:"Спорткар", trans:"Автомат", seats:2, price:15000, rating:5.0, reviews:58,
+    img:"https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=800&q=80" },
+  { id:6, name:"Range Rover Sport", type:"Внедорожник", trans:"Автомат", seats:5, price:11000, rating:4.8, reviews:147,
+    img:"https://images.unsplash.com/photo-1519641471654-76ce0107ad1b?w=800&q=80" },
+  { id:7, name:"Audi A4", type:"Седан", trans:"Автомат", seats:5, price:5200, rating:4.7, reviews:189,
+    img:"https://images.unsplash.com/photo-1606664515524-ed2f786a0bd6?w=800&q=80" },
+  { id:8, name:"Volkswagen Polo", type:"Седан", trans:"Механика", seats:5, price:2500, rating:4.5, reviews:421,
+    img:"https://images.unsplash.com/photo-1609521263047-f8f205293f24?w=800&q=80" },
+  { id:9, name:"Kia Sportage", type:"Кроссовер", trans:"Автомат", seats:5, price:4200, rating:4.6, reviews:276,
+    img:"https://images.unsplash.com/photo-1634715545212-54f8e4ab6e2e?w=800&q=80" },
+  { id:10, name:"Audi Q7", type:"Внедорожник", trans:"Автомат", seats:7, price:10500, rating:4.8, reviews:132,
+    img:"https://images.unsplash.com/photo-1606664515524-ed2f786a0bd6?w=800&q=80" },
+  { id:11, name:"Hyundai Solaris", type:"Седан", trans:"Автомат", seats:5, price:2200, rating:4.4, reviews:398,
+    img:"https://images.unsplash.com/photo-1621007947382-bb3c3994e3fb?w=800&q=80" },
+  { id:12, name:"BMW iX", type:"Электромобиль", trans:"Автомат", seats:5, price:12000, rating:4.9, reviews:74,
+    img:"https://images.unsplash.com/photo-1555215695-3004980ad54e?w=800&q=80" },
+];
+
+const reviews = [
+  { name:"Алексей Смирнов", date:"2 дня назад", rating:5, text:"Брал BMW 5 на выходные. Машина в идеальном состоянии, подали точно в срок. Отдельное спасибо менеджеру за оперативность!", color:"#6366f1" },
+  { name:"Мария Иванова", date:"1 неделю назад", rating:5, text:"Отличный сервис! Tesla Model 3 — просто мечта. Привезли прямо к подъезду, оформили всё за 10 минут.", color:"#f97316" },
+  { name:"Дмитрий Козлов", date:"2 недели назад", rating:4, text:"Пользуюсь услугами регулярно. Цены адекватные, автопарк большой. Единственное — хотелось бы больше электромобилей.", color:"#10b981" },
+];
+
+let cart = JSON.parse(localStorage.getItem('rentdrive_cart') || '[]');
+let favorites = new Set(JSON.parse(localStorage.getItem('rentdrive_fav') || '[]'));
+let compare = [];
+let currentCar = null;
+let currentPromo = null;
+let currentView = 'grid';
+let showOnlyFavorites = false;
+
+const EXTRAS = { gps: 300, child: 500, full: 2000, driver: 800 };
+
+/* ================== УТИЛИТЫ ================== */
+function saveState() {
+  localStorage.setItem('rentdrive_cart', JSON.stringify(cart));
+  localStorage.setItem('rentdrive_fav', JSON.stringify([...favorites]));
+}
+
+function showToast(msg, type='info') {
+  const icons = { success:'✅', error:'⚠️', info:'ℹ️' };
+  const el = document.createElement('div');
+  el.className = `toast ${type}`;
+  el.innerHTML = `<span style="font-size:18px;">${icons[type]}</span><span>${msg}</span>`;
+  document.getElementById('toastContainer').appendChild(el);
+  setTimeout(() => { el.classList.add('hide'); setTimeout(() => el.remove(), 300); }, 3000);
+}
+
+/* ================== ТЕМА ================== */
+const themeBtn = document.getElementById('themeBtn');
+const savedTheme = localStorage.getItem('rentdrive_theme') || 'light';
+document.body.dataset.theme = savedTheme;
+themeBtn.textContent = savedTheme === 'dark' ? '☀️' : '🌙';
+
+themeBtn.addEventListener('click', () => {
+  const newTheme = document.body.dataset.theme === 'dark' ? 'light' : 'dark';
+  document.body.dataset.theme = newTheme;
+  themeBtn.textContent = newTheme === 'dark' ? '☀️' : '🌙';
+  localStorage.setItem('rentdrive_theme', newTheme);
+  showToast(`Тема: ${newTheme === 'dark' ? 'тёмная' : 'светлая'}`, 'info');
+});
+
+/* ================== РЕНДЕР КАРТОЧЕК ================== */
+function getFilteredCars() {
+  const type = document.getElementById('fType').value;
+  const trans = document.getElementById('fTrans').value;
+  const maxPrice = +document.getElementById('fPrice').value || Infinity;
+  const search = document.getElementById('fSearch').value.toLowerCase().trim();
+  const sort = document.getElementById('sortSelect').value;
+
+  let list = cars.filter(c =>
+    (!type || c.type === type) &&
+    (!trans || c.trans === trans) &&
+    (c.price <= maxPrice) &&
+    (!search || c.name.toLowerCase().includes(search)) &&
+    (!showOnlyFavorites || favorites.has(c.id))
+  );
+
+  if (sort === 'price-asc') list.sort((a,b) => a.price - b.price);
+  else if (sort === 'price-desc') list.sort((a,b) => b.price - a.price);
+  else if (sort === 'rating') list.sort((a,b) => b.rating - a.rating);
+  else if (sort === 'name') list.sort((a,b) => a.name.localeCompare(b.name));
+
+  return list;
+}
+
+function renderCars() {
+  const list = getFilteredCars();
+  const grid = document.getElementById('carsGrid');
+  grid.className = 'cars-grid' + (currentView === 'list' ? ' list-view' : '');
+
+  if (!list.length) {
+    grid.innerHTML = `<div class="no-results"><div class="emoji">🔍</div><h3 style="margin-bottom:8px;">Ничего не найдено</h3><p>Попробуйте изменить фильтры или сбросить поиск</p></div>`;
+    return;
+  }
+
+  grid.innerHTML = '';
+  list.forEach((car, i) => {
+    const isFav = favorites.has(car.id);
+    const inCompare = compare.includes(car.id);
+    const card = document.createElement('div');
+    card.className = 'car-card';
+    card.style.animationDelay = (i * 0.04) + 's';
+    card.innerHTML = `
+      <div class="car-img-wrap">
+        <img class="car-img" src="${car.img}" alt="${car.name}" loading="lazy">
+        <div class="car-overlay"></div>
+        <span class="car-badge">${car.type}</span>
+        <button class="car-fav ${isFav ? 'active' : ''}" data-fav="${car.id}" title="В избранное">❤</button>
+        <span class="car-rating"><span class="star">★</span>${car.rating} <span style="color:var(--text-2);font-weight:500;">(${car.reviews})</span></span>
+      </div>
+      <div class="car-body">
+        <div class="car-name-row">
+          <div>
+            <div class="car-name">${car.name}</div>
+            <div class="car-type">${car.trans} · ${car.seats} мест</div>
+          </div>
+        </div>
+        <div class="car-specs">
+          <span class="spec">🛡️ КАСКО</span>
+          <span class="spec">⛽ Полный бак</span>
+          <span class="spec">📅 Без залога</span>
+        </div>
+        <div class="car-footer">
+          <div class="price">${car.price.toLocaleString('ru-RU')} ₽<small>/сут</small></div>
+          <button class="book-btn" data-book="${car.id}">Забронировать</button>
+        </div>
+      </div>`;
+    card.querySelector('[data-fav]').addEventListener('click', e => { e.stopPropagation(); toggleFav(car.id); });
+    card.querySelector('[data-book]').addEventListener('click', () => openModal(car));
+    grid.appendChild(card);
+  });
+}
+
+/* ================== ИЗБРАННОЕ ================== */
+function toggleFav(id) {
+  if (favorites.has(id)) { favorites.delete(id); showToast('Удалено из избранного', 'info'); }
+  else { favorites.add(id); showToast('Добавлено в избранное', 'success'); }
+  saveState();
+  document.getElementById('favCount').textContent = favorites.size;
+  renderCars();
+}
+
+function showFavorites() {
+  if (!favorites.size) return showToast('Избранное пусто', 'info');
+  showOnlyFavorites = !showOnlyFavorites;
+  document.getElementById('favBtn').style.background = showOnlyFavorites ? 'var(--red)' : '';
+  document.getElementById('favBtn').style.color = showOnlyFavorites ? '#fff' : '';
+  showToast(showOnlyFavorites ? 'Показаны только избранные' : 'Показаны все авто', 'info');
+  renderCars();
+  if (showOnlyFavorites) document.getElementById('cars').scrollIntoView({behavior:'smooth'});
+}
+
+/* ================== МОДАЛКА БРОНИРОВАНИЯ ================== */
+function openModal(car) {
+  currentCar = car;
+  document.getElementById('modalCarName').textContent = car.name;
+  document.getElementById('modalCarSub').textContent = `${car.type} · ${car.trans} · ${car.seats} мест · ★ ${car.rating}`;
+  document.getElementById('bookingModal').classList.add('open');
+
+  const today = new Date().toISOString().split('T')[0];
+  const tomorrow = new Date(Date.now() + 86400000).toISOString().split('T')[0];
+  const s = document.getElementById('inputStart'), e = document.getElementById('inputEnd');
+  s.min = today; e.min = today;
+  if (!s.value) s.value = today;
+  if (!e.value) e.value = tomorrow;
+
+  ['exGps','exChild','exFull','exDriver'].forEach(id => document.getElementById(id).checked = false);
+  updateTotal();
+}
+
+function closeModal() { document.getElementById('bookingModal').classList.remove('open'); }
+
+function calcDays() {
+  const s = document.getElementById('inputStart').value;
+  const e = document.getElementById('inputEnd').value;
+  if (!s || !e) return 0;
+  const diff = (new Date(e) - new Date(s)) / 86400000;
+  return diff > 0 ? Math.ceil(diff) : 0;
+}
+
+function getExtrasSum(days) {
+  let sum = 0;
+  if (document.getElementById('exGps').checked) sum += EXTRAS.gps * days;
+  if (document.getElementById('exChild').checked) sum += EXTRAS.child * days;
+  if (document.getElementById('exFull').checked) sum += EXTRAS.full;
+  if (document.getElementById('exDriver').checked) sum += EXTRAS.driver * days;
+  return sum;
+}
+
+function updateTotal() {
+  const days = calcDays();
+  const breakdown = document.getElementById('priceBreakdown');
+  if (!currentCar || days <= 0) {
+    breakdown.innerHTML = `<div class="price-line">Выберите даты аренды</div>`;
+    return;
+  }
+  const base = days * currentCar.price;
+  const extras = getExtrasSum(days);
+  const insurance = Math.round(base * 0.05);
+  const total = base + extras + insurance;
+  breakdown.innerHTML = `
+    <div class="price-line"><span>Аренда ${currentCar.name} × ${days} сут.</span><span>${base.toLocaleString('ru-RU')} ₽</span></div>
+    ${extras ? `<div class="price-line"><span>Доп. опции</span><span>+${extras.toLocaleString('ru-RU')} ₽</span></div>` : ''}
+    <div class="price-line"><span>Страховка КАСКО (5%)</span><span>+${insurance.toLocaleString('ru-RU')} ₽</span></div>
+    <div class="price-line total"><span>Итого</span><span>${total.toLocaleString('ru-RU')} ₽</span></div>`;
+}
+
+document.getElementById('inputStart').addEventListener('change', updateTotal);
+document.getElementById('inputEnd').addEventListener('change', updateTotal);
+
+/* ================== БРОНИРОВАНИЕ ================== */
+function confirmBooking() {
+  const name = document.getElementById('inputName').value.trim();
+  const phone = document.getElementById('inputPhone').value.trim();
+  const days = calcDays();
+  const start = document.getElementById('inputStart').value;
+  const end = document.getElementById('inputEnd').value;
+
+  if (!name) return showToast('Введите имя', 'error');
+  if (!phone || phone.length < 10) return showToast('Введите корректный телефон', 'error');
+  if (days <= 0) return showToast('Выберите корректные даты', 'error');
+
+  const base = days * currentCar.price;
+  const extras = getExtrasSum(days);
+  const insurance = Math.round(base * 0.05);
+  const extrasList = [];
+  if (document.getElementById('exGps').checked) extrasList.push('GPS');
+  if (document.getElementById('exChild').checked) extrasList.push('Детское кресло');
+  if (document.getElementById('exFull').checked) extrasList.push('Полный бак');
+  if (document.getElementById('exDriver').checked) extrasList.push('Доп. водитель');
+
+  cart.push({
+    uid: Date.now(),
+    carId: currentCar.id,
+    name: currentCar.name,
+    img: currentCar.img,
+    start, end, days,
+    base, extras, insurance,
+    extrasList,
+    total: base + extras + insurance
+  });
+  saveState();
+  renderCart();
+  closeModal();
+  showToast(`${currentCar.name} добавлен в корзину`, 'success');
+
+  document.getElementById('inputName').value = '';
+  document.getElementById('inputPhone').value = '';
+}
+
+/* ================== КОРЗИНА ================== */
+function renderCart() {
+  const body = document.getElementById('cartBody');
+  const footer = document.getElementById('cartFooter');
+  document.getElementById('cartCount').textContent = cart.length;
+
+  if (!cart.length) {
+    body.innerHTML = `<div class="cart-empty"><div class="big">🛒</div><p style="font-weight:600;margin-bottom:5px;">Корзина пуста</p><p style="font-size:13px;">Выберите автомобиль из каталога</p></div>`;
+    footer.style.display = 'none';
+    return;
+  }
+
+  footer.style.display = 'block';
+  body.innerHTML = '';
+  let total = 0;
+
+  cart.forEach(item => {
+    total += item.total;
+    const el = document.createElement('div');
+    el.className = 'cart-item';
+    el.innerHTML = `
+      <img class="cart-item-img" src="${item.img}" alt="${item.name}">
+      <div class="cart-item-info">
+        <h4>${item.name}</h4>
+        <p>${item.days} сут. · ${item.start} → ${item.end}</p>
+        ${item.extrasList.length ? `<p style="color:var(--primary);">+ ${item.extrasList.join(', ')}</p>` : ''}
+        <div class="cart-item-price">${item.total.toLocaleString('ru-RU')} ₽</div>
+        <button class="remove-item" data-uid="${item.uid}">Удалить</button>
+      </div>`;
+    el.querySelector('.remove-item').addEventListener('click', () => {
+      cart = cart.filter(c => c.uid !== item.uid);
+      saveState();
+      renderCart();
+      showToast('Удалено из корзины', 'info');
+    });
+    body.appendChild(el);
+  });
+
+  const discount = currentPromo ? Math.round(total * currentPromo.value) : 0;
+  const final = total - discount;
+  document.getElementById('cartTotal').textContent = final.toLocaleString('ru-RU') + ' ₽';
+  const discEl = document.getElementById('cartDiscount');
+  if (discount > 0) {
+    discEl.style.display = 'block';
+    discEl.textContent = `Скидка −${discount.toLocaleString('ru-RU')} ₽`;
+  } else discEl.style.display = 'none';
+}
+
+function toggleCart() {
+  document.getElementById('cartPanel').classList.toggle('open');
+  document.getElementById('panelOverlay').classList.toggle('show');
+}
+
+function applyPromo() {
+  const code = document.getElementById('promoInput').value.trim().toUpperCase();
+  const promos = { 'RENT10': 0.10, 'WELCOME': 0.15, 'SUMMER20': 0.20 };
+  if (promos[code]) {
+    currentPromo = { code, value: promos[code] };
+    showToast(`Промокод применён: −${promos[code]*100}%`, 'success');
+    renderCart();
+  } else {
+    showToast('Неверный промокод', 'error');
+  }
+}
+
+function checkout() {
+  if (!cart.length) return;
+  showToast('Заявка отправлена! Менеджер свяжется с вами 📞', 'success');
+  cart = [];
+  currentPromo = null;
+  document.getElementById('promoInput').value = '';
+  saveState();
+  renderCart();
+  setTimeout(() => toggleCart(), 800);
+}
+
+/* ================== СРАВНЕНИЕ ================== */
+function toggleCompare(id) {
+  const idx = compare.indexOf(id);
+  if (idx > -1) compare.splice(idx, 1);
+  else {
+    if (compare.length >= 3) return showToast('Максимум 3 авто для сравнения', 'error');
+    compare.push(id);
+  }
+  updateCompareBar();
+  renderCars();
+}
+
+function updateCompareBar() {
+  const bar = document.getElementById('compareBar');
+  const thumbs = document.getElementById('compareThumbs');
+  if (!compare.length) { bar.classList.remove('show'); return; }
+  bar.classList.add('show');
+  thumbs.innerHTML = '';
+  compare.forEach(id => {
+    const car = cars.find(c => c.id === id);
+    const img = document.createElement('img');
+    img.className = 'compare-thumb';
+    img.src = car.img;
+    img.title = car.name;
+    thumbs.appendChild(img);
+  });
+  for (let i = compare.length; i < 3; i++) {
+    const d = document.createElement('div');
+    d.className = 'compare-thumb empty';
+    d.textContent = '+';
+    thumbs.appendChild(d);
+  }
+}
+
+function openCompare() {
+  if (compare.length < 2) return showToast('Выберите минимум 2 авто', 'error');
+  const selected = compare.map(id => cars.find(c => c.id === id));
+  const minPrice = Math.min(...selected.map(c => c.price));
+  const maxRating = Math.max(...selected.map(c => c.rating));
+  const maxSeats = Math.max(...selected.map(c => c.seats));
+
+  let html = '<table class="compare-table"><tr><th>Параметр</th>';
+  selected.forEach(c => html += `<th class="compare-car-head"><img src="${c.img}"><div>${c.name}</div></th>`);
+  html += '</tr>';
+
+  html += '<tr><td>Цена</td>' + selected.map(c =>
+    `<td class="${c.price===minPrice?'best':''}">${c.price.toLocaleString('ru-RU')} ₽/сут</td>`).join('') + '</tr>';
+  html += '<tr><td>Тип</td>' + selected.map(c => `<td>${c.type}</td>`).join('') + '</tr>';
+  html += '<tr><td>Коробка</td>' + selected.map(c => `<td>${c.trans}</td>`).join('') + '</tr>';
+  html += '<tr><td>Мест</td>' + selected.map(c => `<td class="${c.seats===maxSeats?'best':''}">${c.seats}</td>`).join('') + '</tr>';
+  html += '<tr><td>Рейтинг</td>' + selected.map(c => `<td class="${c.rating===maxRating?'best':''}">★ ${c.rating} (${c.reviews})</td>`).join('') + '</tr>';
+  html += '</table>';
+
+  document.getElementById('compareContent').innerHTML = html;
+  document.getElementById('compareModal').classList.add('open');
+}
+
+function closeCompare() { document.getElementById('compareModal').classList.remove('open'); }
+
+function clearCompare() {
+  compare = [];
+  updateCompareBar();
+  renderCars();
+}
+
+/* ================== ОТЗЫВЫ ================== */
+function renderReviews() {
+  const grid = document.getElementById('reviewsGrid');
+  reviews.forEach(r => {
+    const card = document.createElement('div');
+    card.className = 'review-card';
+    card.innerHTML = `
+      <div class="review-head">
+        <div class="review-avatar" style="background:${r.color};">${r.name[0]}</div>
+        <div><div class="review-name">${r.name}</div><div class="review-date">${r.date}</div></div>
+      </div>
+      <div class="review-stars">${'★'.repeat(r.rating)}${'☆'.repeat(5-r.rating)}</div>
+      <p class="review-text">${r.text}</p>`;
+    grid.appendChild(card);
+  });
+}
+
+/* ================== СОРТИРОВКА / ВИД ================== */
+document.getElementById('sortSelect').addEventListener('change', renderCars);
+function setView(v) {
+  currentView = v;
+  document.getElementById('gridView').classList.toggle('active', v === 'grid');
+  document.getElementById('listView').classList.toggle('active', v === 'list');
+  renderCars();
+}
+
+/* ================== ПОИСК С ПОДСКАЗКАМИ ================== */
+const searchInput = document.getElementById('fSearch');
+const suggestions = document.getElementById('suggestions');
+searchInput.addEventListener('input', () => {
+  const q = searchInput.value.toLowerCase().trim();
+  if (!q) { suggestions.classList.remove('show'); renderCars(); return; }
+  const matches = cars.filter(c => c.name.toLowerCase().includes(q)).slice(0, 5);
+  if (matches.length) {
+    suggestions.innerHTML = matches.map(c =>
+      `<div class="suggestion" data-name="${c.name}"><span>${c.name}</span><small>${c.price.toLocaleString('ru-RU')} ₽</small></div>`
+    ).join('');
+    suggestions.querySelectorAll('.suggestion').forEach(el => {
+      el.addEventListener('click', () => {
+        searchInput.value = el.dataset.name;
+        suggestions.classList.remove('show');
+        renderCars();
+      });
+    });
+    suggestions.classList.add('show');
+  } else suggestions.classList.remove('show');
+  renderCars();
+});
+document.addEventListener('click', e => {
+  if (!e.target.closest('.search-wrap')) suggestions.classList.remove('show');
+});
+
+/* ================== ФИЛЬТРЫ ================== */
+['fType','fTrans','fPrice'].forEach(id => document.getElementById(id).addEventListener('input', renderCars));
+function resetFilters() {
+  document.getElementById('fType').value = '';
+  document.getElementById('fTrans').value = '';
+  document.getElementById('fPrice').value = '';
+  document.getElementById('fSearch').value = '';
+  document.getElementById('sortSelect').value = 'default';
+  showOnlyFavorites = false;
+  document.getElementById('favBtn').style.background = '';
+  document.getElementById('favBtn').style.color = '';
+  renderCars();
+  showToast('Фильтры сброшены', 'info');
+}
+
+/* ================== SCROLL EFFECTS ================== */
+const header = document.getElementById('header');
+const scrollTop = document.getElementById('scrollTop');
+const scrollProgress = document.getElementById('scrollProgress');
+window.addEventListener('scroll', () => {
+  const scrolled = window.scrollY;
+  header.classList.toggle('scrolled', scrolled > 20);
+  scrollTop.classList.toggle('show', scrolled > 400);
+  const h = document.documentElement.scrollHeight - window.innerHeight;
+  scrollProgress.style.width = (scrolled / h * 100) + '%';
+});
+
+/* ================== INIT ================== */
+document.getElementById('favCount').textContent = favorites.size;
+renderCars();
+renderReviews();
+renderCart();
+updateCompareBar();
+
+// закрытие модалок по ESC
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    closeModal(); closeCompare();
+    if (document.getElementById('cartPanel').classList.contains('open')) toggleCart();
+  }
+});
+
+// закрытие модалок по фону
+document.querySelectorAll('.modal-overlay').forEach(m => {
+  m.addEventListener('click', e => { if (e.target === m) m.classList.remove('open'); });
+});
+</script>
+</body>
+</html>
